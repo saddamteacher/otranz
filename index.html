@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oil Chem Holding — ERP/CRM Система Управления Холдингом</title>
+    <meta name="description" content="Единая ERP/CRM система управления холдингом Oil Chem: логистика, склад, биржа, CRM, мультивалюта">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --gold: #FEE27F;
+            --gold-deep: #D4A843;
+            --gold-dark: #E8C55A;
+            --gold-light: #3D3520;
+            --gold-pale: rgba(254, 226, 127, 0.06);
+            --gold-glow: rgba(254, 226, 127, 0.2);
+
+            --silver: #C1C1C1;
+            --silver-deep: #999999;
+            --silver-dark: #888888;
+            --silver-light: #3A3A3A;
+            --silver-pale: rgba(193, 193, 193, 0.08);
+
+            --bg-main: #141414;
+            --bg-section: #1A1A1A;
+            --bg-card: #1E1E1E;
+            --bg-card-alt: #222222;
+            --bg-subtle: #252525;
+
+            --border-main: #2E2E2E;
+            --border-light: #333333;
+            --border-gold: rgba(254, 226, 127, 0.2);
+
+            --text-primary: #F0ECE4;
+            --text-secondary: #B8B0A2;
+            --text-muted: #7A7368;
+            --text-dim: #5A5550;
+
+            --accent-green: #4ADE80;
+            --accent-green-bg: rgba(74, 222, 128, 0.1);
+            --accent-red: #F87171;
+            --accent-red-bg: rgba(248, 113, 113, 0.1);
+            --accent-blue: #60A5FA;
+            --accent-blue-bg: rgba(96, 165, 250, 0.1);
+            --accent-purple: #A78BFA;
+            --accent-amber: #D4A843;
+
+            --font-title: 'Outfit', sans-serif;
+            --font-body: 'Inter', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.15);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.25), 0 1px 4px rgba(0,0,0,0.2);
+            --shadow-lg: 0 8px 30px rgba(0,0,0,0.35), 0 2px 8px rgba(0,0,0,0.2);
+            --shadow-gold: 0 4px 20px rgba(254, 226, 127, 0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ====== HEADER ====== */
+        header {
+            background: var(--bg-main);
+            border-bottom: 1px solid var(--border-main);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 68px;
+            box-shadow: 0 1px 8px rgba(0,0,0,0.3);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-title);
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .logo-text h1 {
+            font-family: var(--font-title);
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text p {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 0.2px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.2rem;
+            background: var(--silver-pale);
+            padding: 0.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-light);
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.5rem 0.9rem;
+            border-radius: 7px;
+            font-family: var(--font-body);
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: rgba(254, 226, 127, 0.15);
+        }
+
+        .tab-btn.active {
+            background: var(--gold);
+            color: var(--text-primary);
+            font-weight: 700;
+            box-shadow: var(--shadow-gold);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.73rem;
+            font-family: var(--font-code);
+            color: var(--accent-green);
+            background: var(--accent-green-bg);
+            padding: 0.4rem 0.75rem;
+            border-radius: 6px;
+            border: 1px solid rgba(45, 159, 111, 0.15);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 6px var(--accent-green);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ====== MAIN ====== */
+        .main-container {
+            max-width: 1540px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== SECTION HEADER ====== */
+        .section-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .section-title-box h2 {
+            font-family: var(--font-title);
+            font-size: 1.65rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .section-title-box p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 0.3rem;
+        }
+
+        /* ====== GLASS CARD (WHITE) ====== */
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-sm);
+            transition: box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .glass-card:hover {
+            box-shadow: var(--shadow-md);
+            border-color: var(--silver);
+        }
+
+        /* ====== METRICS GRID (Dashboard KPIs) ====== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--gold-deep));
+        }
+
+        .metric-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+
+        .metric-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.85rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .metric-badge-mini {
+            font-size: 0.66rem;
+            font-family: var(--font-code);
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            background: var(--gold-pale);
+            color: var(--gold-dark);
+            border: 1px solid var(--border-gold);
+        }
+
+        .metric-value {
+            font-family: var(--font-title);
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: var(--text-primary);
+            line-height: 1.1;
+        }
+
+        .metric-bottom {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.7rem;
+            font-size: 0.78rem;
+        }
+
+        .metric-trend {
+            font-weight: 700;
+            font-family: var(--font-code);
+            padding: 0.12rem 0.45rem;
+            border-radius: 4px;
+            font-size: 0.73rem;
+        }
+
+        .metric-trend.positive {
+            color: var(--accent-green);
+            background: var(--accent-green-bg);
+        }
+
+        .metric-trend.negative {
+            color: var(--accent-red);
+            background: var(--accent-red-bg);
+        }
+
+        .metric-subtext { color: var(--text-muted); }
+
+        /* ====== FORECAST GRID ====== */
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .chart-title {
+            font-family: var(--font-title);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .scenario-selector {
+            display: flex;
+            gap: 0.35rem;
+            background: var(--silver-pale);
+            padding: 0.25rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-light);
+        }
+
+        .scenario-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.73rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: var(--font-body);
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .scenario-btn.active {
+            background: var(--gold);
+            color: var(--text-primary);
+            font-weight: 700;
+            box-shadow: var(--shadow-gold);
+        }
+
+        /* ====== SCENARIO CARD ====== */
+        .scenario-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.35rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .slider-val {
+            font-family: var(--font-code);
+            color: var(--gold-dark);
+            font-weight: 700;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 5px;
+            border-radius: 5px;
+            background: var(--silver-light);
+            accent-color: var(--gold-deep);
+            cursor: pointer;
+            -webkit-appearance: none;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--gold);
+            border: 2px solid var(--gold-deep);
+            box-shadow: 0 2px 6px rgba(212,168,67,0.3);
+            cursor: pointer;
+        }
+
+        /* ====== ORGANOGRAM ====== */
+        .organogram-wrapper {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 16px;
+            padding: 2.5rem 1.5rem;
+            overflow-x: auto;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .org-root {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            min-width: 1250px;
+        }
+
+        .node-top {
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: var(--text-primary);
+            font-family: var(--font-title);
+            font-weight: 900;
+            font-size: 1.2rem;
+            padding: 1rem 3rem;
+            border-radius: 10px;
+            text-align: center;
+            letter-spacing: 0.3px;
+            box-shadow: var(--shadow-gold), 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .node-top sub {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            opacity: 0.75;
+            margin-top: 0.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .line-top-v {
+            width: 2px;
+            height: 35px;
+            background: var(--gold-deep);
+        }
+
+        .line-horizontal-trunk {
+            height: 2px;
+            background: linear-gradient(90deg, var(--silver), var(--gold-deep), var(--silver));
+            position: relative;
+            width: 88%;
+        }
+
+        .org-branches {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1.25rem;
+            width: 100%;
+        }
+
+        .org-branch-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .line-branch-v {
+            width: 2px;
+            height: 30px;
+            background: var(--silver);
+        }
+
+        .node-branch-head {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 10px;
+            padding: 0.85rem 0.7rem;
+            text-align: center;
+            font-family: var(--font-title);
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .node-branch-head:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .node-branch-head.gold { border-top: 3px solid var(--gold); }
+        .node-branch-head.blue { border-top: 3px solid var(--accent-blue); }
+        .node-branch-head.green { border-top: 3px solid var(--accent-green); }
+        .node-branch-head.purple { border-top: 3px solid var(--accent-purple); }
+        .node-branch-head.rose { border-top: 3px solid var(--accent-red); }
+
+        .sub-tree {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+            width: 100%;
+            margin-top: 0.85rem;
+            padding-left: 0.85rem;
+            border-left: 2px solid var(--silver-light);
+        }
+
+        .node-sub {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+        }
+
+        .node-sub:hover {
+            background: var(--gold-pale);
+            border-color: var(--border-gold);
+        }
+
+        .node-sub strong {
+            display: block;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            margin-bottom: 0.1rem;
+        }
+
+        .badge-mini {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            margin-top: 0.2rem;
+            background: var(--gold-pale);
+            color: var(--gold-dark);
+            border: 1px solid var(--border-gold);
+            font-family: var(--font-code);
+        }
+
+        .org-footnote {
+            margin-top: 2rem;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        /* ====== ROLES GRID ====== */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .role-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 12px;
+            padding: 1.15rem 1rem;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .role-card:hover {
+            border-color: var(--gold);
+            box-shadow: var(--shadow-gold);
+            transform: translateY(-2px);
+        }
+
+        .role-card.active {
+            background: var(--gold-pale);
+            border: 2px solid var(--gold);
+            box-shadow: var(--shadow-gold);
+        }
+
+        .role-card-badge {
+            font-size: 0.66rem;
+            font-family: var(--font-code);
+            text-transform: uppercase;
+            color: var(--gold-dark);
+            letter-spacing: 0.6px;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+        }
+
+        .role-title {
+            font-family: var(--font-title);
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .role-subtitle {
+            font-size: 0.73rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .role-details-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .role-details-panel h3 {
+            font-family: var(--font-title);
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
+        }
+
+        .role-details-panel > .details-header > p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.25rem;
+        }
+
+        .access-lists-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .access-box {
+            background: var(--bg-subtle);
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid var(--border-light);
+        }
+
+        .access-box.allowed { border-top: 3px solid var(--accent-green); }
+        .access-box.forbidden { border-top: 3px solid var(--accent-red); }
+
+        .access-box-title {
+            font-family: var(--font-title);
+            font-size: 0.88rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .allowed .access-box-title { color: var(--accent-green); }
+        .forbidden .access-box-title { color: var(--accent-red); }
+
+        .permission-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .permission-item {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            background: var(--bg-card);
+            padding: 0.7rem 0.9rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--silver-light);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .allowed .permission-item { border-left-color: var(--accent-green); }
+        .forbidden .permission-item { border-left-color: var(--accent-red); }
+
+        .permission-item strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        /* ====== COMPANIES GRID ====== */
+        .companies-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .company-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.35rem;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .company-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-3px);
+        }
+
+        .company-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .company-card.uniy::before { background: var(--gold); }
+        .company-card.neft::before { background: var(--accent-blue); }
+        .company-card.oilchem::before { background: var(--accent-green); }
+        .company-card.terminal::before { background: var(--accent-purple); }
+        .company-card.trans::before { background: var(--gold-deep); }
+        .company-card.logistika::before { background: var(--accent-red); }
+
+        .company-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.8rem;
+        }
+
+        .company-title {
+            font-family: var(--font-title);
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .company-location {
+            font-size: 0.7rem;
+            background: var(--silver-pale);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            color: var(--text-muted);
+            font-family: var(--font-code);
+            border: 1px solid var(--border-light);
+        }
+
+        .company-desc {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .company-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .tag {
+            font-size: 0.68rem;
+            padding: 0.22rem 0.55rem;
+            border-radius: 5px;
+            background: var(--silver-pale);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-light);
+            font-family: var(--font-code);
+            font-weight: 500;
+        }
+
+        .tag.accent { background: var(--gold-pale); color: var(--gold-dark); border-color: var(--border-gold); }
+        .tag.alert { background: var(--accent-red-bg); color: var(--accent-red); border-color: rgba(217,64,64,0.2); }
+        .tag.success { background: var(--accent-green-bg); color: var(--accent-green); border-color: rgba(45,159,111,0.2); }
+
+        /* ====== MODULES GRID ====== */
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+        }
+
+        .module-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 14px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .module-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .module-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: var(--gold-dark);
+            background: var(--gold-pale);
+            padding: 0.25rem 0.6rem;
+            border-radius: 5px;
+            width: fit-content;
+            font-family: var(--font-code);
+            border: 1px solid var(--border-gold);
+        }
+
+        .module-title {
+            font-family: var(--font-title);
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+        }
+
+        .feature-item {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            background: var(--bg-subtle);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+
+        .feature-item:hover {
+            background: var(--gold-pale);
+            border-color: var(--border-gold);
+        }
+
+        .feature-item strong {
+            color: var(--text-primary);
+            display: block;
+            margin-bottom: 0.15rem;
+        }
+
+        .simulator-box {
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-light);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-top: 0.5rem;
+        }
+
+        .simulator-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-sim {
+            background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+            color: var(--text-primary);
+            border: none;
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-gold);
+        }
+
+        .btn-sim:hover { opacity: 0.88; transform: translateY(-1px); }
+
+        /* ====== DB SCHEMA ====== */
+        .db-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        .db-table-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-main);
+            border-radius: 12px;
+            overflow: hidden;
+            font-family: var(--font-code);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .db-table-header {
+            background: linear-gradient(135deg, var(--gold-pale), var(--gold-light));
+            padding: 0.75rem 1rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--gold-dark);
+            border-bottom: 1px solid var(--border-gold);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .db-table-body {
+            padding: 0.75rem;
+            font-size: 0.76rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .db-row {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            padding: 0.25rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        .db-row:hover { background: var(--silver-pale); }
+        .db-row .col-name { color: var(--text-primary); }
+        .db-row .col-type { color: var(--accent-purple); }
+
+        /* ====== RBAC TABLE ====== */
+        .rbac-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.84rem;
+            margin-top: 1rem;
+        }
+
+        .rbac-table th, .rbac-table td {
+            padding: 0.8rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .rbac-table th {
+            background: var(--gold-pale);
+            color: var(--text-primary);
+            font-family: var(--font-title);
+            font-weight: 600;
+            font-size: 0.82rem;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        .rbac-table td {
+            color: var(--text-secondary);
+        }
+
+        .rbac-table tbody tr {
+            transition: background 0.15s ease;
+        }
+
+        .rbac-table tbody tr:hover {
+            background: var(--gold-pale);
+        }
+
+        .status-allowed {
+            color: var(--accent-green);
+            font-weight: 600;
+            font-family: var(--font-code);
+            font-size: 0.76rem;
+        }
+
+        .status-denied {
+            color: var(--text-dim);
+            font-family: var(--font-code);
+            font-size: 0.76rem;
+        }
+
+        /* ====== TICKET STATUS GRID ====== */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.8rem;
+        }
+
+        .ticket-card {
+            padding: 1rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+
+        .ticket-card:hover { transform: translateY(-2px); }
+
+        .ticket-card .ticket-label {
+            font-size: 0.73rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .ticket-card .ticket-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            font-family: var(--font-title);
+            color: var(--text-primary);
+        }
+
+        /* ====== PROJECTION BOX ====== */
+        .projection-box {
+            background: var(--gold-pale);
+            padding: 1rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-gold);
+            margin-top: 0.5rem;
+        }
+
+        .projection-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .projection-value {
+            font-family: var(--font-title);
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-green);
+        }
+
+        .projection-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* ====== RESPONSIVE ====== */
+        @media (max-width: 1024px) {
+            .metrics-grid, .forecast-grid, .roles-grid, .companies-grid, .modules-grid, .db-grid, .access-lists-grid, .ticket-grid {
+                grid-template-columns: 1fr;
+            }
+            .nav-tabs { display: none; }
+            header { height: auto; flex-wrap: wrap; padding: 0.75rem 1rem; gap: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-container">
+            <div class="logo-icon">OC</div>
+            <div class="logo-text">
+                <h1>Oil Chem Holding</h1>
+                <p>ERP/CRM Система Управления Холдингом</p>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">Исполнительный Дашборд</button>
+            <button class="tab-btn" onclick="switchTab('organogram')">Оргструктура</button>
+            <button class="tab-btn" onclick="switchTab('rbac')">Матрица Доступа (RBAC)</button>
+            <button class="tab-btn" onclick="switchTab('flow')">Цепочка Поставок</button>
+            <button class="tab-btn" onclick="switchTab('modules')">Модули CRM и ERP</button>
+            <button class="tab-btn" onclick="switchTab('it-schema')">Схема БД (ERD)</button>
+        </nav>
+
+        <div class="header-actions">
+            <div class="system-status">
+                <div class="status-dot"></div>
+                SYSTEM ONLINE | USD BASE
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- ==================== TAB 1: EXECUTIVE DASHBOARD ==================== -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Исполнительный Дашборд и Прогностическая Аналитика</h2>
+                    <p>Онлайн-мониторинг себестоимости, финансовых показателей, складов 74/40 и AI-прогнозирование рисков</p>
+                </div>
+            </div>
+
+            <!-- KPI Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Себестоимость Дизеля ($/Т)</span>
+                        <span class="metric-badge-mini">UNIT COST</span>
+                    </div>
+                    <div class="metric-value">$845.50</div>
+                    <div class="metric-bottom">
+                        <span class="metric-trend positive">+1.2%</span>
+                        <span class="metric-subtext">Учтены тепловоз (+2M сум) и коды</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Остатки Склада (Режим 40 / 74)</span>
+                    </div>
+                    <div class="metric-value">4,250 Т</div>
+                    <div class="metric-bottom">
+                        <span class="metric-trend positive">Свободно</span>
+                        <span class="metric-subtext">В режиме 74: 12,800 Т на таможне</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Консолидированная Прибыль</span>
+                    </div>
+                    <div class="metric-value">$342,800</div>
+                    <div class="metric-bottom">
+                        <span class="metric-trend positive">+$14,200</span>
+                        <span class="metric-subtext">Доход от курсовой разницы USD</span>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-top">
+                        <span class="metric-label">Риски Простоя Вагонов</span>
+                    </div>
+                    <div class="metric-value" style="color: var(--accent-red);">2 Вагона</div>
+                    <div class="metric-bottom">
+                        <span class="metric-trend negative">Alert</span>
+                        <span class="metric-subtext">> 5 дней на границе/станции</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Chart & Scenario Controls -->
+            <div class="forecast-grid">
+                <div class="glass-card" style="margin-bottom: 0;">
+                    <div class="chart-header">
+                        <div class="chart-title">Прогноз Объемов Поставок и Чистой Прибыли (90 Дней)</div>
+                        <div class="scenario-selector">
+                            <button class="scenario-btn active" onclick="setScenario('base')">Базовый</button>
+                            <button class="scenario-btn" onclick="setScenario('optimistic')">Оптимистичный</button>
+                            <button class="scenario-btn" onclick="setScenario('stress')">Стресс-тест</button>
+                        </div>
+                    </div>
+                    <div style="height: 320px; position: relative;">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="scenario-card">
+                    <div class="chart-title" style="font-size: 0.95rem;">Параметры Прогностической Модели</div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Объем Поставок (Тонн/мес)</span>
+                            <span class="slider-val" id="val-volume">15,000 Т</span>
+                        </div>
+                        <input type="range" id="input-volume" min="5000" max="30000" value="15000" oninput="updateForecastSim()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Курс USD/UZS (Прогноз)</span>
+                            <span class="slider-val" id="val-fx">12,850 UZS</span>
+                        </div>
+                        <input type="range" id="input-fx" min="12200" max="13500" value="12850" oninput="updateForecastSim()">
+                    </div>
+
+                    <div class="slider-group">
+                        <div class="slider-label">
+                            <span>Средний Простой Вагона (Дней)</span>
+                            <span class="slider-val" id="val-demurrage">3.2 Дня</span>
+                        </div>
+                        <input type="range" id="input-demurrage" min="1" max="10" value="3" oninput="updateForecastSim()">
+                    </div>
+
+                    <div class="projection-box">
+                        <div class="projection-label">Прогнозируемая Маржа:</div>
+                        <div class="projection-value" id="sim-projected-margin">+$412,500 USD</div>
+                        <div class="projection-sub" id="sim-demurrage-risk">Штрафной риск простоя: $4,200 USD</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Breakdown Table -->
+            <div class="glass-card">
+                <div class="chart-title" style="margin-bottom: 1rem;">Остатки Продукции по Режимам и Тарифы Ночных Надбавок (Терминал Ангрен)</div>
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Продукт (5 Видов)</th>
+                            <th>Режим 40 (Свободный)</th>
+                            <th>Режим 74 (Таможня)</th>
+                            <th>Ночная Надбавка</th>
+                            <th>Естественная Убыль (Списание)</th>
+                            <th>Статус Прогноза</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Битум</strong></td>
+                            <td>850 Тонн</td>
+                            <td>3,100 Тонн</td>
+                            <td>100,000 сум / машина</td>
+                            <td>0.00% (Нелетучий)</td>
+                            <td><span class="tag success">Стабильно</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Дизель</strong></td>
+                            <td>1,400 Тонн</td>
+                            <td>4,500 Тонн</td>
+                            <td>100,000 сум / машина</td>
+                            <td>-1.2 Т (Суточное списание)</td>
+                            <td><span class="tag success">Высокий Спрос</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Бензин А95</strong></td>
+                            <td>450 Тонн</td>
+                            <td>1,200 Тонн</td>
+                            <td>100,000 сум / машина</td>
+                            <td>-0.8 Т (Летучий)</td>
+                            <td><span class="tag accent">Контроль Запаса</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Бензин А92</strong></td>
+                            <td>950 Тонн</td>
+                            <td>2,800 Тонн</td>
+                            <td>100,000 сум / машина</td>
+                            <td>-1.5 Т (Летучий)</td>
+                            <td><span class="tag success">Стабильно</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Пропан (Газ)</strong></td>
+                            <td>600 Тонн (Резервуары + Вагоны)</td>
+                            <td>1,200 Тонн</td>
+                            <td>150,000 сум / машина</td>
+                            <td>Авто-корректировка (200-500 кг)</td>
+                            <td><span class="tag alert">Остаточный Газ</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Birja Tickets -->
+            <div class="glass-card" style="margin-bottom: 0;">
+                <div class="chart-title" style="margin-bottom: 1.2rem;">Реестр Биржевых Тикетов (5 Статусов Исполнения)</div>
+                <div class="ticket-grid">
+                    <div class="ticket-card" style="background: rgba(212,168,67,0.08); border: 1px solid rgba(212,168,67,0.2);">
+                        <div class="ticket-label" style="color: var(--gold-dark);">1. Ожидает оплаты</div>
+                        <div class="ticket-value">4 Тикета</div>
+                    </div>
+                    <div class="ticket-card" style="background: var(--accent-green-bg); border: 1px solid rgba(45,159,111,0.2);">
+                        <div class="ticket-label" style="color: var(--accent-green);">2. Оплачен в биржу</div>
+                        <div class="ticket-value">18 Тикетов</div>
+                    </div>
+                    <div class="ticket-card" style="background: var(--accent-blue-bg); border: 1px solid rgba(59,130,196,0.2);">
+                        <div class="ticket-label" style="color: var(--accent-blue);">3. Блокировка</div>
+                        <div class="ticket-value">2 Тикета</div>
+                    </div>
+                    <div class="ticket-card" style="background: var(--accent-red-bg); border: 1px solid rgba(217,64,64,0.2);">
+                        <div class="ticket-label" style="color: var(--accent-red);">4. Штраф / Санкция</div>
+                        <div class="ticket-value">1 Тикет</div>
+                    </div>
+                    <div class="ticket-card" style="background: var(--silver-pale); border: 1px solid var(--border-light);">
+                        <div class="ticket-label" style="color: var(--text-muted);">5. Исполнено</div>
+                        <div class="ticket-value">12 Тикетов</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 2: ORGANOGRAM ==================== -->
+        <div id="tab-organogram" class="tab-content">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Организационная Структура Холдинга «Oil Chem»</h2>
+                    <p>Иерархическая подчиненность органов управления, 6 юридических лиц и профильных департаментов</p>
+                </div>
+            </div>
+
+            <div class="organogram-wrapper">
+                <div class="org-root">
+                    <div class="node-top">
+                        ГЕНЕРАЛЬНЫЙ ДИРЕКТОР
+                        <sub>Совет Директоров Holding Oil Chem</sub>
+                    </div>
+
+                    <div class="line-top-v"></div>
+                    <div class="line-horizontal-trunk"></div>
+
+                    <div class="org-branches">
+                        <div class="org-branch-col">
+                            <div class="line-branch-v"></div>
+                            <div class="node-branch-head gold">
+                                Uniy Profit (Киргизия)
+                                <div style="font-size: 0.71rem; font-weight: 500; margin-top: 0.2rem; color: var(--gold-dark);">Импорт и Кредитование</div>
+                            </div>
+                            <div class="sub-tree">
+                                <div class="node-sub"><strong>Сектор Контрактов с Заводами</strong>Кредитование поставок заводов, конвертация USD в RUB<span class="badge-mini">USD -> RUB CREDIT</span></div>
+                                <div class="node-sub"><strong>Мониторинг Простоя Станций</strong>Оплата простоя вагонов до 1 мес.<span class="badge-mini">RED ALERT 5 DAYS</span></div>
+                                <div class="node-sub"><strong>Сектор Учета и Наценки</strong>Продажа в Neft Trans с наценкой</div>
+                            </div>
+                        </div>
+
+                        <div class="org-branch-col">
+                            <div class="line-branch-v"></div>
+                            <div class="node-branch-head blue">
+                                Neft Trans
+                                <div style="font-size: 0.71rem; font-weight: 500; margin-top: 0.2rem; color: var(--accent-blue);">Оптово-Торговая Фирма</div>
+                            </div>
+                            <div class="sub-tree">
+                                <div class="node-sub"><strong>Сектор Закупки ЖД Кодов</strong>Покупка кодов (Rail, Rean, PTJ, Shosh Trans)<span class="badge-mini">RAILWAY CODES</span></div>
+                                <div class="node-sub"><strong>Контроль Штрафов ЖД</strong>Учет штрафов и авансов ЖД</div>
+                                <div class="node-sub"><strong>Трейдинг с Oil Chem</strong>Конвертация и вывод средств</div>
+                            </div>
+                        </div>
+
+                        <div class="org-branch-col">
+                            <div class="line-branch-v"></div>
+                            <div class="node-branch-head green">
+                                Oil Chem (Головная)
+                                <div style="font-size: 0.71rem; font-weight: 500; margin-top: 0.2rem; color: var(--accent-green);">Центр Продаж и CRM</div>
+                            </div>
+                            <div class="sub-tree">
+                                <div class="node-sub"><strong>Продажи 5 Продуктов</strong>Битум, Дизель, А95, А92, Пропан<span class="badge-mini">5 CORE PRODUCTS</span></div>
+                                <div class="node-sub"><strong>Форварды (31 День)</strong>1% бирже + 99% счет (Товарный заем)<span class="badge-mini">FORWARD 31 DAYS</span></div>
+                                <div class="node-sub"><strong>Master Client CRM</strong>Группировка 10-18 юридических лиц</div>
+                                <div class="node-sub"><strong>Капитальные Затраты (08)</strong>Капитализация строительства базы</div>
+                            </div>
+                        </div>
+
+                        <div class="org-branch-col">
+                            <div class="line-branch-v"></div>
+                            <div class="node-branch-head purple">
+                                Angren Terminal & Trans
+                                <div style="font-size: 0.71rem; font-weight: 500; margin-top: 0.2rem; color: var(--accent-purple);">База и Тепловозная Тяга</div>
+                            </div>
+                            <div class="sub-tree">
+                                <div class="node-sub"><strong>Oil Chem Trans (Тепловоз)</strong>Подача/уборка (2 млн сум/вагон)<span class="badge-mini">2M UZS / WAGON</span></div>
+                                <div class="node-sub"><strong>8-Значный Сканер и Весовая</strong>Паспорт vs Вес (Акт недостачи >2%)</div>
+                                <div class="node-sub"><strong>Разогрев Битума (Газ/Электро)</strong>Включение коммун. затрат в себестоимость</div>
+                                <div class="node-sub"><strong>Смена Ночных Грузчиков</strong>Надбавки (Газ 150к, Бензин 100к)</div>
+                            </div>
+                        </div>
+
+                        <div class="org-branch-col">
+                            <div class="line-branch-v"></div>
+                            <div class="node-branch-head rose">
+                                Oil Chem Logistika
+                                <div style="font-size: 0.71rem; font-weight: 500; margin-top: 0.2rem; color: var(--accent-red);">Автотранспортный Парк</div>
+                            </div>
+                            <div class="sub-tree">
+                                <div class="node-sub"><strong>Сектор 3 Газовозов</strong>Корректировка остатка 200-500 кг<span class="badge-mini">AUTO CORRECTION</span></div>
+                                <div class="node-sub"><strong>Сектор 1 Бензовоза</strong>Контроль испарения топлива</div>
+                                <div class="node-sub"><strong>Расчет ЗП Водителей</strong>Порейсовые ставки (Касса Ташкент/Терминал)</div>
+                                <div class="node-sub"><strong>Доставка Клиентам</strong>Служба доставки покупателям</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="org-footnote">
+                    <strong>Примечание:</strong> Все 6 юридических лиц холдинга объединены единой реляционной базой данных PostgreSQL и централизованным API-слоем. Доступ к персональному кабинету разграничен согласно матрице ролей RBAC.
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 3: RBAC MATRIX ==================== -->
+        <div id="tab-rbac" class="tab-content">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Матрица Прав и Доступов (RBAC Access Matrix)</h2>
+                    <p>Спецификация полномочий учетных записей Генерального директора, Заместителя, Главного бухгалтера, Кассира и Весовщика</p>
+                </div>
+            </div>
+
+            <div class="roles-grid">
+                <div class="role-card active" onclick="selectRole('ceo')">
+                    <div class="role-card-badge">Роль 01</div>
+                    <div class="role-title">Генеральный Директор</div>
+                    <div class="role-subtitle">CEO / Super Admin</div>
+                </div>
+
+                <div class="role-card" onclick="selectRole('deputy')">
+                    <div class="role-card-badge">Роль 02</div>
+                    <div class="role-title">Зам. Директора</div>
+                    <div class="role-subtitle">Операции и Аудит</div>
+                </div>
+
+                <div class="role-card" onclick="selectRole('accountant')">
+                    <div class="role-card-badge">Роль 03</div>
+                    <div class="role-title">Главный Бухгалтер</div>
+                    <div class="role-subtitle">Валютный Учет (USD)</div>
+                </div>
+
+                <div class="role-card" onclick="selectRole('cashier')">
+                    <div class="role-card-badge">Роль 04</div>
+                    <div class="role-title">Кассир</div>
+                    <div class="role-subtitle">Касса и Платежи</div>
+                </div>
+
+                <div class="role-card" onclick="selectRole('weighbridge')">
+                    <div class="role-card-badge">Роль 05</div>
+                    <div class="role-title">Весовщик-Оператор</div>
+                    <div class="role-subtitle">Сканер и Весовая</div>
+                </div>
+            </div>
+
+            <div class="role-details-panel">
+                <div class="details-header">
+                    <h3 id="role-display-title">Учетная Запись: Генеральный Директор (CEO)</h3>
+                    <p id="role-display-desc" style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Полный 100% доступ ко всей финансовой, операционной и прогностической аналитике холдинга.</p>
+                </div>
+
+                <div class="access-lists-grid">
+                    <div class="access-box allowed">
+                        <div class="access-box-title">Разрешенные Разделы и Операции</div>
+                        <ul class="permission-list" id="role-allowed-list">
+                            <li class="permission-item">
+                                <strong>Центральный Исполнительный Дашборд</strong>
+                                Мониторинг P&L и балансов всех 6 компаний в режиме реального времени.
+                            </li>
+                            <li class="permission-item">
+                                <strong>USD Валютный Учет и Курсовая Разница</strong>
+                                Анализ прибыли/убытка от колебаний курса USD/UZS.
+                            </li>
+                            <li class="permission-item">
+                                <strong>Управление Индикаторами Рисков</strong>
+                                Контроль простоя вагонов (>5 дней Red Alert), остатков режима 74 и биржевых штрафов.
+                            </li>
+                            <li class="permission-item">
+                                <strong>Утверждение Бонусов Менеджеров</strong>
+                                Финальное утверждение тоннажных бонусов отдела продаж.
+                            </li>
+                            <li class="permission-item">
+                                <strong>Журнал Аудита (Audit Logs)</strong>
+                                Полный контроль истории действий всех сотрудников в системе.
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="access-box forbidden">
+                        <div class="access-box-title">Ограничения и Правила Безопасности</div>
+                        <ul class="permission-list" id="role-forbidden-list">
+                            <li class="permission-item">
+                                <strong>Ручное Изменение Первичного Веса</strong>
+                                Запрещено редактировать весовые данные в обход сканера и датчиков (фиксируется в Audit Trace).
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 2rem; margin-bottom: 0;">
+                <div class="chart-title" style="margin-bottom: 0.5rem;">Сравнительная Таблица Прав 5 Учетных Записей</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Матрица разграничения доступа персональных кабинетов ERP/CRM</p>
+
+                <table class="rbac-table">
+                    <thead>
+                        <tr>
+                            <th>Модуль / Функция Раздела</th>
+                            <th>Генеральный Директор</th>
+                            <th>Зам. Директора</th>
+                            <th>Главбух</th>
+                            <th>Кассир</th>
+                            <th>Весовщик</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>8-Значный Сканер & ЖД Весовая</strong></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-allowed">Разрешено (Акты)</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Автовесовая & Газовая Корректировка</strong></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Касса ПКО/ВКО (Наличные Приемы)</strong></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-allowed">Разрешено (Аудит)</span></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>USD Банк & Курсовая Разница</strong></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-allowed">Разрешено (Анализ)</span></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Режимы 74/40 & Списание Убыли</strong></td>
+                            <td><span class="status-allowed">Разрешено (Просмотр)</span></td>
+                            <td><span class="status-allowed">Разрешено (Утверждение)</span></td>
+                            <td><span class="status-allowed">Разрешено (Учет)</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Биржевые Тикеты (5 Статусов)</strong></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-allowed">Разрешено (Мониторинг)</span></td>
+                            <td><span class="status-allowed">Разрешено (Статус Paid)</span></td>
+                            <td><span class="status-allowed">Разрешено (Касса)</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Master Client (Консолидация Долгов)</strong></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-allowed">Полный Доступ</span></td>
+                            <td><span class="status-allowed">Разрешено (Учет)</span></td>
+                            <td><span class="status-allowed">Разрешено (Прием)</span></td>
+                            <td><span class="status-denied">Запрещено</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 4: SUPPLY CHAIN ==================== -->
+        <div id="tab-flow" class="tab-content">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Цепочка Поставок и Себестоимости (6 Компаний)</h2>
+                    <p>Логистическая и финансовая цепочка от импорта заводов до доставки конечному покупателю</p>
+                </div>
+            </div>
+
+            <div class="companies-grid">
+                <div class="company-card uniy">
+                    <div class="company-header">
+                        <span class="company-title">1. Uniy Profit</span>
+                        <span class="company-location">Киргизия</span>
+                    </div>
+                    <p class="company-desc">Закупает продукцию у заводов в кредит (USD), продает с наценкой в "Neft Trans", оплачивает простой вагонов (до 1 месяца), конвертирует USD в RUB для оплаты заводам-поставщикам.</p>
+                    <div class="company-tags">
+                        <span class="tag accent">Кредит Завода</span>
+                        <span class="tag alert">Оплата Простоя</span>
+                        <span class="tag">Конвертация USD->RUB</span>
+                    </div>
+                </div>
+
+                <div class="company-card neft">
+                    <div class="company-header">
+                        <span class="company-title">2. Neft Trans</span>
+                        <span class="company-location">Оптовая Фирма</span>
+                    </div>
+                    <p class="company-desc">Продает продукцию в "Oil Chem", закупает железнодорожные коды (Rail, Rean, PTJ, Shosh Trans), оплачивает авансы и штрафы ЖД, выводит средства зарубеж.</p>
+                    <div class="company-tags">
+                        <span class="tag accent">ЖД Коды (Rail/PTJ)</span>
+                        <span class="tag alert">ЖД Штрафы</span>
+                        <span class="tag success">Трейдинг Oil Chem</span>
+                    </div>
+                </div>
+
+                <div class="company-card oilchem">
+                    <div class="company-header">
+                        <span class="company-title">3. Oil Chem</span>
+                        <span class="company-location">Головная Организация</span>
+                    </div>
+                    <p class="company-desc">Принимает 5 видов продукции, реализует напрямую или через Товарную биржу (спот и форварды на 31 день). Капитализирует строительство базы на 08-счете.</p>
+                    <div class="company-tags">
+                        <span class="tag success">5 Видов Продукции</span>
+                        <span class="tag accent">Биржевые Тикеты</span>
+                        <span class="tag">Капстроительство (08)</span>
+                    </div>
+                </div>
+
+                <div class="company-card terminal">
+                    <div class="company-header">
+                        <span class="company-title">4. Oil Chem Terminal</span>
+                        <span class="company-location">База Ангрен</span>
+                    </div>
+                    <p class="company-desc">База хранения и налива. Оплата электроэнергии/газа/воды. Ночные надбавки грузчикам: газ 150 тыс. сум, бензин/битум 100 тыс. сум. Выставляет ежемесячный счет Oil Chem.</p>
+                    <div class="company-tags">
+                        <span class="tag">База Ангрен</span>
+                        <span class="tag accent">Ночные Надбавки</span>
+                        <span class="tag alert">Режимы 74/40</span>
+                    </div>
+                </div>
+
+                <div class="company-card trans">
+                    <div class="company-header">
+                        <span class="company-title">5. Oil Chem Trans</span>
+                        <span class="company-location">ЖД Логистика</span>
+                    </div>
+                    <p class="company-desc">Владеет маневровым тепловозом. Подача и уборка вагонов по тарифу 2 млн. сум за вагон. Ежедневно берет солярку у Oil Chem с взаимозачетом.</p>
+                    <div class="company-tags">
+                        <span class="tag accent">Тепловозный Парк</span>
+                        <span class="tag success">2 млн сум / вагон</span>
+                        <span class="tag">Учет Солярки</span>
+                    </div>
+                </div>
+
+                <div class="company-card logistika">
+                    <div class="company-header">
+                        <span class="company-title">6. Oil Chem Logistika</span>
+                        <span class="company-location">Автотранспорт</span>
+                    </div>
+                    <p class="company-desc">Автопредприятие с 4 автоцистернами (3 газовоза, 1 бензовоз). Доставка продукции клиентам. Порейсовая оплата водителей через кассу.</p>
+                    <div class="company-tags">
+                        <span class="tag accent">4 Автоцистерны</span>
+                        <span class="tag alert">Остаток Газа 200-500кг</span>
+                        <span class="tag success">Порейсовая ЗП</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 5: ERP/CRM MODULES ==================== -->
+        <div id="tab-modules" class="tab-content">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Программные Модули CRM и ERP (Спецификация Алгоритмов)</h2>
+                    <p>Функциональные симуляторы бизнес-логики: ЖД логистика, режимы складирования, форварды и корректировки</p>
+                </div>
+            </div>
+
+            <div class="modules-grid">
+                <!-- Module 1 -->
+                <div class="module-card">
+                    <div>
+                        <span class="module-badge">Модуль 01</span>
+                        <h3 class="module-title" style="margin-top: 0.4rem;">Вагоны и Железнодорожная Логистика</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <strong>Контроль Простоя (Red Alert System > 5 Дней)</strong>
+                            Контроль даты перехода границы и прибытия на базу Ангрен. При превышении 5 дней включается красный сигнал тревоги.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Сканер 8-Значного Кода & Акт Комиссии (>2% Недостачи)</strong>
+                            Сравнение паспортного и фактического веса. При недостаче более 2% (6 т на 300 т) формируется Акт комиссии (SJS/Uroitas).
+                        </li>
+                        <li class="feature-item">
+                            <strong>Авторасчет Себестоимости и Разогрева Битума</strong>
+                            ЖД коды + тепловоз (2M сум) + природный газ на 24-часовой разогрев битума сразу сажаются на себестоимость тонны вагона.
+                        </li>
+                    </ul>
+                    <div class="simulator-box">
+                        <div class="simulator-title">
+                            <span>Симулятор Простоя Вагона</span>
+                            <button class="btn-sim" onclick="simulateProstoy()">Добавить +2 Дня Простоя</button>
+                        </div>
+                        <div id="prostoy-demo-output" style="font-size: 0.84rem; color: var(--accent-green); font-weight: 600;">
+                            Статус: Вагон #58291042: В пути 3 дня (Норма, менее 5 дней)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="module-card">
+                    <div>
+                        <span class="module-badge">Модуль 02</span>
+                        <h3 class="module-title" style="margin-top: 0.4rem;">Склад, Таможня и Автовесовая</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <strong>Режимы 74 и 40 (Таможенный Блок / Свободная Продажа)</strong>
+                            Режим 74 блокирует продажу; Режим 40 разрешает. Продажа из режима 74 -> RED ERROR LOCK.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Исключение Пропана (Склад = Резервуары + Вагоны)</strong>
+                            Пропан 100% оформляется в режим 40 при поступлении. При переполнении (400 Т) хранится в вагонах.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Естественная Убыль (Суточное Списание)</strong>
+                            Ежедневное ручное измерение летучих бензинов -> авто-списание из складского остатка.
+                        </li>
+                    </ul>
+                    <div class="simulator-box">
+                        <div class="simulator-title">
+                            <span>Симулятор Остаточного Газа (200-500 кг)</span>
+                            <button class="btn-sim" onclick="simulateGasCorrection()">Тест Корректировки</button>
+                        </div>
+                        <div id="gas-sim-output" style="font-size: 0.84rem; color: var(--text-secondary); font-weight: 500;">
+                            Нажмите кнопку для симуляции авто-корректировки остатка газа цистерны.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="module-card">
+                    <div>
+                        <span class="module-badge">Модуль 03</span>
+                        <h3 class="module-title" style="margin-top: 0.4rem;">Биржа, CRM и Форварды (31 День)</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <strong>Master Client (10-18 Юридических Лиц)</strong>
+                            Консолидация задолженности: 1 бенефициар владеет 10-18 юридическими фирмами. Кредитные лимиты на Master Client.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Биржевые Тикеты с 5 Статусами Исполнения</strong>
+                            Ожидает оплаты -> Оплачен -> Блокировка -> Штраф/Аннулирован -> Исполнено. Отклонение объемов: 21т vs 20т -> 1т в долг.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Форвардный Контракт на 31 День</strong>
+                            Покупатель: 1% бирже + 99% счет. Товар отгружается по Товарному Займу. Через 31 день закрывается основная фактура.
+                        </li>
+                    </ul>
+                    <div class="simulator-box">
+                        <div class="simulator-title">
+                            <span>Симулятор Форварда (31 День)</span>
+                            <button class="btn-sim" onclick="simulateForwardLogic()">Тест: $100,000 USD</button>
+                        </div>
+                        <div id="forward-sim-output" style="font-size: 0.84rem; color: var(--text-secondary); font-weight: 500;">
+                            Нажмите кнопку для симуляции 31-дневного форвардного контракта.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="module-card">
+                    <div>
+                        <span class="module-badge">Модуль 04</span>
+                        <h3 class="module-title" style="margin-top: 0.4rem;">Мультивалюта (USD) & KPI Бонусы</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li class="feature-item">
+                            <strong>USD Главный Валютный Учет & Курсовая Разница</strong>
+                            Учет в USD, конвертация USD->RUB для заводов и расчет курсовой разницы в конце месяца.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Ночные Надбавки Смены (19:00 - 08:00)</strong>
+                            Надбавка за налив автоцистерн: Пропан -> 150,000 сум; Бензин/Битум -> 100,000 сум.
+                        </li>
+                        <li class="feature-item">
+                            <strong>Бонусы Менеджеров Продаж</strong>
+                            Пропан: $1.4 USD за тонну. Бензин/Дизель: Безнал -> 100 сум/л; Наличные (дивиденды) -> 70 сум/л.
+                        </li>
+                    </ul>
+                    <div class="simulator-box">
+                        <div class="simulator-title">
+                            <span>Расчет Бонуса Менеджера Продаж</span>
+                            <button class="btn-sim" onclick="simulateManagerBonus()">Тест Продажи (500 Т Пропана)</button>
+                        </div>
+                        <div id="bonus-sim-output" style="font-size: 0.84rem; color: var(--accent-green); font-weight: 600;">
+                            Статус: Продано 500 Т Пропана. Начисленный KPI бонус менеджера: $700 USD ($1.4/Т).
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== TAB 6: DB SCHEMA ==================== -->
+        <div id="tab-it-schema" class="tab-content">
+            <div class="section-header">
+                <div class="section-title-box">
+                    <h2>Схема Базы Данных и IT-Архитектура (ERD)</h2>
+                    <p>Структура реляционных таблиц PostgreSQL и спецификация моделей данных</p>
+                </div>
+            </div>
+
+            <div class="db-grid">
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>companies</span>
+                        <span>[Компании]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">name</span><span class="col-type">VARCHAR(100)</span></div>
+                        <div class="db-row"><span class="col-name">type</span><span class="col-type">ENUM(uniy,neft...)</span></div>
+                        <div class="db-row"><span class="col-name">country</span><span class="col-type">VARCHAR(50)</span></div>
+                        <div class="db-row"><span class="col-name">base_currency</span><span class="col-type">CHAR(3)</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>wagons</span>
+                        <span>[Вагоны]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">wagon_code</span><span class="col-type">VARCHAR(8)</span></div>
+                        <div class="db-row"><span class="col-name">passport_weight_kg</span><span class="col-type">DECIMAL(12,2)</span></div>
+                        <div class="db-row"><span class="col-name">actual_weight_kg</span><span class="col-type">DECIMAL(12,2)</span></div>
+                        <div class="db-row"><span class="col-name">prostoy_days</span><span class="col-type">INT</span></div>
+                        <div class="db-row"><span class="col-name">customs_regime</span><span class="col-type">ENUM(74,40)</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>master_clients</span>
+                        <span>[Master Клиенты]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">beneficiary_name</span><span class="col-type">VARCHAR(150)</span></div>
+                        <div class="db-row"><span class="col-name">total_debt_usd</span><span class="col-type">DECIMAL(15,2)</span></div>
+                        <div class="db-row"><span class="col-name">credit_limit_usd</span><span class="col-type">DECIMAL(15,2)</span></div>
+                        <div class="db-row"><span class="col-name">sub_entities_count</span><span class="col-type">INT</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>exchange_tickets</span>
+                        <span>[Биржевые Тикеты]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">ticket_number</span><span class="col-type">VARCHAR(20)</span></div>
+                        <div class="db-row"><span class="col-name">status</span><span class="col-type">ENUM(5 статусов)</span></div>
+                        <div class="db-row"><span class="col-name">amount_usd</span><span class="col-type">DECIMAL(15,2)</span></div>
+                        <div class="db-row"><span class="col-name">volume_tons</span><span class="col-type">DECIMAL(10,2)</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>products_inventory</span>
+                        <span>[Склад Продукции]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">product_type</span><span class="col-type">ENUM(5 видов)</span></div>
+                        <div class="db-row"><span class="col-name">regime_40_tons</span><span class="col-type">DECIMAL(10,2)</span></div>
+                        <div class="db-row"><span class="col-name">regime_74_tons</span><span class="col-type">DECIMAL(10,2)</span></div>
+                        <div class="db-row"><span class="col-name">daily_loss_kg</span><span class="col-type">DECIMAL(8,2)</span></div>
+                    </div>
+                </div>
+
+                <div class="db-table-card">
+                    <div class="db-table-header">
+                        <span>night_shift_bonuses</span>
+                        <span>[Ночные Надбавки]</span>
+                    </div>
+                    <div class="db-table-body">
+                        <div class="db-row"><span class="col-name">id</span><span class="col-type">BIGINT (PK)</span></div>
+                        <div class="db-row"><span class="col-name">worker_id</span><span class="col-type">BIGINT (FK)</span></div>
+                        <div class="db-row"><span class="col-name">product_type</span><span class="col-type">ENUM(gas,petrol)</span></div>
+                        <div class="db-row"><span class="col-name">bonus_uzs</span><span class="col-type">INT (150k/100k)</span></div>
+                        <div class="db-row"><span class="col-name">shift_date</span><span class="col-type">TIMESTAMP</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+    <script>
+        let forecastChart;
+
+        function initForecastChart() {
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+
+            forecastChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Май', 'Июнь', 'Июль', 'Авг (Прогноз)', 'Сен (Прогноз)', 'Окт (Прогноз)'],
+                    datasets: [
+                        {
+                            label: 'Объем Поставок (Тонн)',
+                            data: [12400, 13800, 14500, 16200, 18500, 19800],
+                            borderColor: '#D4A843',
+                            backgroundColor: 'rgba(254, 226, 127, 0.12)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2.5,
+                            pointBackgroundColor: '#FEE27F',
+                            pointBorderColor: '#D4A843',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Чистая Прибыль ($ USD)',
+                            data: [280000, 310000, 342800, 385000, 430000, 475000],
+                            borderColor: '#4ADE80',
+                            backgroundColor: 'rgba(74, 222, 128, 0.06)',
+                            fill: true,
+                            tension: 0.4,
+                            borderWidth: 2.5,
+                            yAxisID: 'y1',
+                            pointBackgroundColor: '#fff',
+                            pointBorderColor: '#4ADE80',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#B8B0A2',
+                                font: { family: 'Inter', size: 12, weight: 500 },
+                                usePointStyle: true,
+                                pointStyle: 'circle',
+                                padding: 20
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: '#1A1A1A',
+                            titleColor: '#FEE27F',
+                            bodyColor: '#fff',
+                            borderColor: '#D4A843',
+                            borderWidth: 1,
+                            cornerRadius: 8,
+                            padding: 12,
+                            titleFont: { family: 'Outfit', size: 13, weight: 700 },
+                            bodyFont: { family: 'JetBrains Mono', size: 12 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255, 255, 255, 0.06)', drawBorder: false },
+                            ticks: { color: '#7A7368', font: { family: 'Inter', size: 12 } }
+                        },
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            grid: { color: 'rgba(255, 255, 255, 0.06)', drawBorder: false },
+                            ticks: { color: '#D4A843', font: { family: 'JetBrains Mono', size: 11 } }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { color: '#4ADE80', font: { family: 'JetBrains Mono', size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        function setScenario(type) {
+            document.querySelectorAll('.scenario-btn').forEach(b => b.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            if (type === 'base') {
+                forecastChart.data.datasets[0].data = [12400, 13800, 14500, 16200, 18500, 19800];
+                forecastChart.data.datasets[1].data = [280000, 310000, 342800, 385000, 430000, 475000];
+            } else if (type === 'optimistic') {
+                forecastChart.data.datasets[0].data = [12400, 13800, 14500, 19000, 22500, 26000];
+                forecastChart.data.datasets[1].data = [280000, 310000, 342800, 450000, 520000, 610000];
+            } else if (type === 'stress') {
+                forecastChart.data.datasets[0].data = [12400, 13800, 14500, 11000, 10500, 9800];
+                forecastChart.data.datasets[1].data = [280000, 310000, 342800, 220000, 195000, 170000];
+            }
+            forecastChart.update();
+        }
+
+        function updateForecastSim() {
+            const vol = parseInt(document.getElementById('input-volume').value);
+            const fx = parseInt(document.getElementById('input-fx').value);
+            const demurrage = parseInt(document.getElementById('input-demurrage').value);
+
+            document.getElementById('val-volume').innerText = vol.toLocaleString() + ' Т';
+            document.getElementById('val-fx').innerText = fx.toLocaleString() + ' UZS';
+            document.getElementById('val-demurrage').innerText = demurrage + ' Дн.';
+
+            const margin = Math.round((vol * 28) + (fx * 2.5) - (demurrage * 3500));
+            const demurrageRisk = demurrage > 5 ? Math.round(demurrage * 2400) : Math.round(demurrage * 800);
+
+            document.getElementById('sim-projected-margin').innerText = '+$' + margin.toLocaleString() + ' USD';
+            document.getElementById('sim-demurrage-risk').innerText = 'Штрафной риск простоя: $' + demurrageRisk.toLocaleString() + ' USD';
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            document.getElementById('tab-' + tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (tabId === 'dashboard' && forecastChart) {
+                forecastChart.resize();
+            }
+        }
+
+        function simulateGasCorrection() {
+            const output = document.getElementById('gas-sim-output');
+            output.style.color = '#4ADE80';
+            output.style.fontWeight = '600';
+            output.innerHTML = 'Статус: Автоцистерна газовоза вернулась с остатком 350 кг пропана. Отгрузка покупателю ООО "Grand Oil" автоматически скорректирована: 20,000 кг - 350 кг = 19,650 кг НЕТТО. В масса тары следующего рейса внесена поправка +350 кг.';
+        }
+
+        function simulateForwardLogic() {
+            const output = document.getElementById('forward-sim-output');
+            output.style.color = '#60A5FA';
+            output.style.fontWeight = '600';
+            output.innerHTML = 'Статус: Форвардный контракт #FWD-9042 на $100,000 USD. 1% ($1,000) удержан биржей, 99% ($99,000) зачислено на р/с Oil Chem. Отгрузка выполнена по накладной "Товарный заем". Основная фактура закроется автоматически через 31 день.';
+        }
+
+        function simulateManagerBonus() {
+            const output = document.getElementById('bonus-sim-output');
+            output.style.color = '#4ADE80';
+            output.innerHTML = 'Статус: Менеджер привлек нового клиента на 500 Т Пропана. Автоматический расчет KPI: 500 Т * $1.4 USD = $700 USD бонус добавлен в ведомость к выплате.';
+        }
+
+        const roleData = {
+            ceo: {
+                title: "Учетная Запись: Генеральный Директор (CEO)",
+                desc: "Полный 100% доступ ко всей финансовой, операционной и прогностической аналитике холдинга.",
+                allowed: [
+                    { title: "Центральный Исполнительный Дашборд", desc: "Мониторинг P&L и балансов всех 6 компаний в режиме реального времени." },
+                    { title: "USD Валютный Учет и Курсовая Разница", desc: "Анализ прибыли/убытка от колебаний курса USD/UZS." },
+                    { title: "Управление Индикаторами Рисков", desc: "Контроль простоя вагонов (>5 дней Red Alert), остатков режима 74 и биржевых штрафов." },
+                    { title: "Утверждение Бонусов Менеджеров", desc: "Финальное утверждение тоннажных бонусов отдела продаж." },
+                    { title: "Журнал Аудита (Audit Logs)", desc: "Полный контроль истории действий всех сотрудников в системе." }
+                ],
+                forbidden: [
+                    { title: "Ручное Изменение Первичного Веса", desc: "Запрещено редактировать весовые данные в обход сканера и датчиков (фиксируется в Audit Trace)." }
+                ]
+            },
+            deputy: {
+                title: "Учетная Запись: Заместитель Директора (Operations Director)",
+                desc: "Контроль и оперативное утверждение логистических, терминальных и таможенных процессов.",
+                allowed: [
+                    { title: "Мониторинг Простоя Вагонов", desc: "Рассмотрение и ручной override штрафов при простое вагонов более 5 дней." },
+                    { title: "Утверждение Акта Недостачи", desc: "Утверждение компромиссного Акта при расхождении веса (например >2% / 6 т на 300 т)." },
+                    { title: "Перевод из Режима 74 в Режим 40", desc: "Утверждение таможенной очистки и перевода товара в свободную продажу." },
+                    { title: "Мониторинг Биржевых Тикетов", desc: "Контроль штрафных и заблокированных биржевых билетов." },
+                    { title: "Консолидация Master Client", desc: "Оперативный контроль задолженности 10-18 юридических лиц одного клиента." }
+                ],
+                forbidden: [
+                    { title: "Финансовые и Банковские Настройки", desc: "Запрещено изменять базовый курс USD и системные права пользователей." }
+                ]
+            },
+            accountant: {
+                title: "Учетная Запись: Главный Бухгалтер (Chief Accountant)",
+                desc: "Учет финансов, валютных балансов USD, банковских операций и курсовой разницы.",
+                allowed: [
+                    { title: "USD Валютные и Банковские Операции", desc: "Ведение баланса в USD и автоматический расчет курсовой разницы." },
+                    { title: "Фактуры Neft Trans и Uniy Profit", desc: "Ввод расходов по ЖД кодам (Rail, Rean, PTJ, Shosh Trans), штрафам, станциям и кредитам заводов." },
+                    { title: "Расходы Терминала и Тепловоза", desc: "Учет услуг тепловоза (2 млн сум/вагон), коммун. счетов (газ/электро) и ночных надбавок (Газ 150к, Бензин 100к)." },
+                    { title: "Ведомость Бонусов Менеджеров", desc: "Формирование расчетной ведомости бонусов ($1.4/Т пропан, 100/70 сум/л бензин)." },
+                    { title: "Статус Биржевых Тикетов", desc: "Подтверждение оплаты в биржу и перевод статуса в 'Paid'." }
+                ],
+                forbidden: [
+                    { title: "Ввод Весовых Данных", desc: "Запрещено самостоятельно вносить фактический вес вагонов и автоцистерн." }
+                ]
+            },
+            cashier: {
+                title: "Учетная Запись: Кассир (Cash Office Operator)",
+                desc: "Кассовые операции, прием наличных платежей, ордера ПКО/ВКО и выдача ночных надбавок.",
+                allowed: [
+                    { title: "Оформление ПКО и ВКО", desc: "Прием наличных денег, печать квитанций и привязка к контрактам клиентов." },
+                    { title: "Кассовая Оплата Биржевых Тикетов", desc: "Прием оплаты по тикетам и смена статуса на 'Оплачено в кассу'." },
+                    { title: "Выдача Ночных Надбавок и Порейсовой ЗП", desc: "Выдача наличных надбавок ночным грузчикам Terminal Ангрен (150к / 100к сум) и водителям автопарка." },
+                    { title: "Закрытие Кассового Дня", desc: "Закрытие кассовой книги и формирование отчета для бухгалтерии." }
+                ],
+                forbidden: [
+                    { title: "Расчет Себестоимости и Режимы 40/74", desc: "Нет доступа к расчету себестоимости и складским режимам." }
+                ]
+            },
+            weighbridge: {
+                title: "Учетная Запись: Весовщик-Оператор (Weighbridge & Scanner Operator)",
+                desc: "Сканирование вагонов, взвешивание на ЖД/автовесовых и составление Актов недостачи.",
+                allowed: [
+                    { title: "Сканирование 8-Значного Кода", desc: "Считывание уникального номера вагона и ввод паспортного веса." },
+                    { title: "ЖД Весовая (Фактический Вес)", desc: "Автоматический прием фактического веса с тензодатчиков ЖД весов." },
+                    { title: "Кнопка Составления Акта (>2% Недостачи)", desc: "Формирование Комиссионного Акта (SJS/Uroitas) при выявлении недостачи." },
+                    { title: "Автовесовая (Брутто / Тара)", desc: "Взвешивание въезжающих и выезжающих грузовых автоцистерн." },
+                    { title: "Корректировка Остаточного Газа", desc: "Ввод остатка пропан-газа (200-500 кг) при возврате цистерн." }
+                ],
+                forbidden: [
+                    { title: "Финансы, Касса и Контракты", desc: "Полностью отсутствует доступ к финансам, кассе, биржевым тикетам и контрактам." }
+                ]
+            }
+        };
+
+        function selectRole(roleKey) {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+
+            const data = roleData[roleKey];
+            document.getElementById('role-display-title').innerText = data.title;
+            document.getElementById('role-display-desc').innerText = data.desc;
+
+            const allowedUl = document.getElementById('role-allowed-list');
+            allowedUl.innerHTML = data.allowed.map(item => `
+                <li class="permission-item">
+                    <strong>${item.title}</strong> ${item.desc}
+                </li>
+            `).join('');
+
+            const forbiddenUl = document.getElementById('role-forbidden-list');
+            forbiddenUl.innerHTML = data.forbidden.map(item => `
+                <li class="permission-item">
+                    <strong>${item.title}</strong> ${item.desc}
+                </li>
+            `).join('');
+        }
+
+        let dayCount = 3;
+        function simulateProstoy() {
+            dayCount += 2;
+            const output = document.getElementById('prostoy-demo-output');
+            if (dayCount > 5) {
+                output.style.color = '#F87171';
+                output.innerHTML = `RED ALERT: Вагон #58291042: В пути ${dayCount} дней! (Превышение 5 дней, списывается штраф из фонда Uniy Profit!)`;
+            } else {
+                output.style.color = '#4ADE80';
+                output.innerHTML = `Статус: Вагон #58291042: В пути ${dayCount} дня (Норма, менее 5 дней)`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initForecastChart();
+        });
+    </script>
+</body>
+</html>
